@@ -8,4 +8,6 @@ Work that's been designed but not finished yet. Each plan says what to build, in
 
 ## Current plans
 
-None right now.
+| Plan | Status |
+| --- | --- |
+| [The website in Brazilian Portuguese](website-in-brazilian-portuguese.md) | proposed |
