@@ -101,6 +101,7 @@ struct WindowRootView: View {
             .onDisappear {
                 WindowManager.shared.unregister(appState)
                 appState.stopFileWatchers()
+                appState.windowDidClose()
             }
     }
 }

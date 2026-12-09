@@ -40,7 +40,8 @@ struct MarkdownPreviewView: View {
                 appState.pendingScrollText = nil
             },
             onMatchUpdate: onMatchUpdate,
-            onRenderState: LaunchMode.isUITest ? { renderState = $0 } : nil
+            onRenderState: LaunchMode.isUITest ? { renderState = $0 } : nil,
+            host: appState.previewHost
         )
         .overlay(alignment: .topLeading) {
             if LaunchMode.isUITest { renderStateElement }

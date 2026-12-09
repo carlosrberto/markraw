@@ -87,3 +87,4 @@ record, `accepted, supersedes [NNNN](NNNN-….md)`.
 | [0029](0029-the-homebrew-cask-lives-in-the-maintainer-s-tap-and-make-release-updates-it.md) | The Homebrew cask lives in the maintainer's tap and make release updates it |
 | [0030](0030-sparkle-updates-the-app-only-in-release-builds-signed-by-a-team-with-a-key-and-an-https-feed.md) | Sparkle updates the app only in release builds signed by a team, with a key and an https feed |
 | [0031](0031-the-website-counts-page-views-with-self-hosted-umami-without-cookies-or-stored-ip-addresses.md) | The website counts page views with self-hosted Umami, without cookies or stored IP addresses |
+| [0032](0032-each-window-owns-one-preview-web-view-which-swiftui-s-views-only-contain.md) | Each window owns one preview web view, which SwiftUI's views only contain |

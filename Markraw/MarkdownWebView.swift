@@ -34,36 +34,59 @@ struct MarkdownWebView: NSViewRepresentable {
     /// `renderState` message handler; "loading" while a new page loads.
     var onRenderState: ((String) -> Void)?
 
+    /// The window's preview web view (`AppState.previewHost`). Without one
+    /// the view makes its own, dropped with the view.
+    var host: PreviewWebViewHost? = nil
+
     func makeCoordinator() -> Coordinator {
-        Coordinator(parent: self)
+        Coordinator(parent: self, host: host)
     }
 
-    func makeNSView(context: Context) -> WKWebView {
-        let config = WKWebViewConfiguration()
-        config.userContentController.add(context.coordinator, name: "linkClick")
-        config.userContentController.add(context.coordinator, name: "renderState")
-        config.setURLSchemeHandler(context.coordinator.schemeHandler, forURLScheme: PreviewSchemeHandler.scheme)
+    func makeNSView(context: Context) -> PreviewContainerView {
+        let container = PreviewContainerView()
+        attachWebView(to: container, coordinator: context.coordinator)
+        return container
+    }
 
-        let webView = WKWebView(frame: .zero, configuration: config)
+    /// Puts the host's web view in `container`, for `coordinator`. It's the
+    /// same web view as the view this one replaces (view mode or theme
+    /// change), which moves into the new container; the coordinator starts
+    /// with nothing loaded, so the next update loads the page.
+    @discardableResult
+    private func attachWebView(to container: PreviewContainerView, coordinator: Coordinator) -> WKWebView {
+        let webView = coordinator.host.makeWebView()
         // The HTML paints its own html/body background; this only covers the
         // pre-render frame and overscroll, replacing the old private
         // "drawsBackground" KVC with supported API.
         webView.underPageBackgroundColor = themeColors.nsBackground
-        webView.unregisterDraggedTypes()
-        webView.navigationDelegate = context.coordinator
-        context.coordinator.webView = webView
+        webView.navigationDelegate = coordinator
+        coordinator.host.messageTarget = coordinator
+        coordinator.webView = webView
+        coordinator.templateLoaded = false
+        container.embed(webView)
         onWebViewReady?(webView)
         return webView
     }
 
-    static func dismantleNSView(_ webView: WKWebView, coordinator: Coordinator) {
-        // Balance the add(_:name:) in makeNSView so the controller stops
-        // strongly retaining the coordinator when the view goes away.
-        webView.configuration.userContentController.removeAllScriptMessageHandlers()
+    static func dismantleNSView(_ container: PreviewContainerView, coordinator: Coordinator) {
+        // Take the web view out, so a container something keeps alive holds
+        // no web view (and no Web Content process). A newer view may already
+        // have it: leave that one's web view and delegates alone.
+        if coordinator.ownsHost {
+            coordinator.host.tearDown()
+            return
+        }
+        guard let webView = coordinator.webView else { return }
+        if webView.superview === container { webView.removeFromSuperview() }
+        if webView.navigationDelegate === coordinator { webView.navigationDelegate = nil }
+        if coordinator.host.messageTarget === coordinator { coordinator.host.messageTarget = nil }
     }
 
-    func updateNSView(_ webView: WKWebView, context: Context) {
+    func updateNSView(_ container: PreviewContainerView, context: Context) {
         let coordinator = context.coordinator
+        // The host let its web view go (window closing) while this view is
+        // still updated: start a new one rather than show nothing.
+        let webView = coordinator.webView ?? attachWebView(to: container, coordinator: coordinator)
         let themeKey = themeColors.colorMode + themeColors.background + "\(contentMaxWidth)-\(imageMaxWidth)"
         let fileDirPath = currentFileURL?.deletingLastPathComponent().path ?? ""
         let readableRootPath = readableRoot?.path ?? ""
@@ -161,12 +184,17 @@ struct MarkdownWebView: NSViewRepresentable {
         var currentFontSize: Double = 16
         var currentShowFrontMatter = true
         var templateLoaded = false
-        /// Serves the page and its local images (one per webview, so windows
-        /// previewing the same folder never share state).
-        let schemeHandler = PreviewSchemeHandler()
+        /// Owns the web view and the scheme handler serving its page.
+        let host: PreviewWebViewHost
+        /// Whether `host` was made for this view alone (no window's host given).
+        let ownsHost: Bool
+        @MainActor var schemeHandler: PreviewSchemeHandler { host.schemeHandler }
 
-        init(parent: MarkdownWebView) {
+        @MainActor
+        init(parent: MarkdownWebView, host: PreviewWebViewHost? = nil) {
             self.parent = parent
+            self.host = host ?? PreviewWebViewHost()
+            self.ownsHost = host == nil
         }
 
         func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {

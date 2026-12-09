@@ -203,6 +203,16 @@ class AppState: ObservableObject {
         set { activeTab?.pendingScrollText = newValue }
     }
 
+    /// The window's one preview web view, reused by every preview this window
+    /// shows (docs/decisions/0032). `windowDidClose()` lets it go.
+    let previewHost = PreviewWebViewHost()
+
+    /// The window is closing: release its preview web view and Web Content
+    /// process, whatever AppKit or SwiftUI still holds of the window.
+    func windowDidClose() {
+        previewHost.tearDown()
+    }
+
     var webView: WKWebView? {
         get { activeTab?.webView }
         set { activeTab?.webView = newValue }

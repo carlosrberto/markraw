@@ -77,7 +77,7 @@ The Xcode project is generated from `project.yml` by [xcodegen](https://github.c
 
 **Multi-window** ([0001](docs/decisions/0001-one-appstate-per-window-only-favorites-shared.md)): each window owns its own `AppState` (`@StateObject` in `WindowRootView`). Only `FavoritesStore` is shared (injected into every window's `AppState`); `SettingsStore`/`@AppStorage` are UserDefaults-backed so they agree everywhere. `WindowManager.shared` tracks every window's state and the active (key) one: menu commands (`MarkrawCommands`, via `@FocusedObject`, published per window with `.focusedSceneObject`) act on the focused window and are disabled when none is; the `AppDelegate` routes file opens (front window, new tab; queued if no window exists yet), ⌘W (active tab of the key window, only when that is a document window: in front of it, Settings, Help or About close instead; `AppDelegate.tabOwnerForCloseCommand`) and the unsaved-quit guard (across all windows). New Window is ⇧⌘N (⌘N stays New File). Opening a file *externally* (Finder/`open -a`/CLI) spawns a new window: stock SwiftUI `WindowGroup` behavior for an app that handles `.md`.
 
-**Rendering pipeline:** open `.md` → `AppState` opens a `TabState` (via `TabStore`) → `TabState` reads the file (through `FileSystemClient`) → `MarkdownWebView` builds the page with `HTMLRenderer` (`marked.js` GFM + `highlight.js` + GitHub CSS) → served to `WKWebView` from memory by `PreviewSchemeHandler` on the `markraw-preview:` scheme; nothing is written to disk ([0003](docs/decisions/0003-previews-are-served-from-memory-never-written-to-disk.md)). All rendering happens in JavaScript in the web view.
+**Rendering pipeline:** open `.md` → `AppState` opens a `TabState` (via `TabStore`) → `TabState` reads the file (through `FileSystemClient`) → `MarkdownWebView` builds the page with `HTMLRenderer` (`marked.js` GFM + `highlight.js` + GitHub CSS) → served to `WKWebView` from memory by `PreviewSchemeHandler` on the `markraw-preview:` scheme; nothing is written to disk ([0003](docs/decisions/0003-previews-are-served-from-memory-never-written-to-disk.md)). All rendering happens in JavaScript in the web view. Each window has one preview `WKWebView`, owned by `AppState.previewHost` (`PreviewWebViewHost`) and reused by every preview the window shows: `MarkdownWebView`'s view is a `PreviewContainerView` the web view is moved into, and taken out of when dismantled, so a replaced view that AppKit or SwiftUI keeps alive holds no web view or Web Content process; `AppState.windowDidClose()` (from `WindowRootView.onDisappear`) releases it ([0032](docs/decisions/0032-each-window-owns-one-preview-web-view-which-swiftui-s-views-only-contain.md)). Don't create preview web views anywhere else, and don't hold one strongly outside the host.
 
 **Diagrams & math** ([0005](docs/decisions/0005-mermaid-and-katex-are-vendored-and-lazy-loaded.md), [0007](docs/decisions/0007-inline-math-follows-github-s-dollar-rules.md), [0008](docs/decisions/0008-macos-13-3-is-the-minimum.md)):
 - `Resources/markraw-render.js` (inlined by the app page, loaded with `<script src>` by QuickLook) adds GitHub's syntax to marked as placeholders (`.math`, `pre.mermaid`): `$…$` / `` $`…`$ `` inline math (and `$$…$$` mid-line, display style), `$$…$$` and ` ```math ` blocks, ` ```mermaid ` diagrams. After each render `MarkrawRender.render(root)` loads **KaTeX 0.16 / Mermaid 11** only if the document uses them, from `markraw-preview://assets/…` (app) or the bundle's `vendor/` (QuickLook).
@@ -115,6 +115,7 @@ Markraw/
 │   ├── FileSearchService.swift      # Async content search across open folders (cancellable Task)
 │   ├── PDFRenderer.swift            # Protocol + LiveWebViewPDFRenderer (off-screen WKWebView print operation); PDFPageNumbers
 │   ├── UpdateService.swift          # App-wide Sparkle wrapper: Check for Updates… menu + Settings section, gated by the pure `UpdateService.Configuration`
+│   ├── PreviewWebViewHost.swift     # A window's one preview WKWebView (+ PreviewContainerView, the representable's view; 0032)
 │   ├── PreviewSchemeHandler.swift   # `markraw-preview:` — `local` host (page from memory + files inside the readable root), `assets` host (allowlisted vendor files)
 │   └── FileScanner.swift            # Scans folders for .md files with modification dates, respects exclusions
 ├── Helpers/
@@ -153,7 +154,7 @@ Markraw/
 MarkrawTests/                        # 520+ tests (`make test` is the source of truth); one file per store/seam/feature.
                                      # TestSupport.swift: isolatedFavorites()/isolatedSettings() throwaway UserDefaults.
                                      # Real-WKWebView suites: SplitSearchRefreshTests, PreviewSchemeRenderTests,
-                                     # MermaidMathRenderTests, AlertRenderTests, QuickLookHTMLTests.
+                                     # MermaidMathRenderTests, AlertRenderTests, QuickLookHTMLTests, WebContentLifetimeTests.
 
 QuickLookExtension/                  # PreviewViewController loads QuickLookHTML.page with the bundle's resources as base URL
 
