@@ -11,3 +11,4 @@ Work that's been designed but not finished yet. Each plan says what to build, in
 | Plan | Status |
 | --- | --- |
 | [The website in Brazilian Portuguese](website-in-brazilian-portuguese.md) | proposed |
+| [Moving the repo, the tap and the website to the maintainer's account](moving-to-the-maintainer-s-account-and-domain.md) | proposed |
