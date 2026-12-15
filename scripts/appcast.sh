@@ -18,7 +18,7 @@ build="${2:?missing build number}"
 zip="${3:?missing zip path}"
 sign_update="${4:?missing path to the sign_update tool}"
 
-repo="https://github.com/makeinstall-dev/markraw"
+repo="https://github.com/carlosrberto/markraw"
 min_os=$(awk '/MACOSX_DEPLOYMENT_TARGET:/ { gsub(/"/, "", $2); print $2; exit }' project.yml)
 
 # Refuse to sign with a keychain key that doesn't match the key baked into the

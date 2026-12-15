@@ -5,8 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Before you start, check [Troubleshooting](https://github.com/makeinstall-dev/markraw/blob/main/docs/guide/troubleshooting.md): it covers macOS blocking the app, the spacebar preview in Finder and the `markraw` command.
-        To report a security problem, don't open an issue: see [SECURITY.md](https://github.com/makeinstall-dev/markraw/blob/main/SECURITY.md).
+        Before you start, check [Troubleshooting](https://github.com/carlosrberto/markraw/blob/main/docs/guide/troubleshooting.md): it covers macOS blocking the app, the spacebar preview in Finder and the `markraw` command.
+        To report a security problem, don't open an issue: see [SECURITY.md](https://github.com/carlosrberto/markraw/blob/main/SECURITY.md).
   - type: input
     id: markraw-version
     attributes:

@@ -5,7 +5,7 @@ layout: legal
 aliases: ["/terms/"]
 ---
 
-Markraw is free software, under the [GNU General Public License, version 3](https://github.com/makeinstall-dev/markraw/blob/main/LICENSE) (GPLv3). You can use it, study it, share it and change it. If you share Markraw or a modified version, the GPLv3's conditions apply: the same license, and the source code.
+Markraw is free software, under the [GNU General Public License, version 3](https://github.com/carlosrberto/markraw/blob/main/LICENSE) (GPLv3). You can use it, study it, share it and change it. If you share Markraw or a modified version, the GPLv3's conditions apply: the same license, and the source code.
 
 ## No warranty
 
@@ -13,7 +13,7 @@ Markraw is provided as is, without warranty of any kind, to the extent permitted
 
 ## Third-party software
 
-Markraw includes software by others, each under its own license: marked, highlight.js, Mermaid, KaTeX, Sparkle and GitHub's Octicons. The [README](https://github.com/makeinstall-dev/markraw#license) lists them.
+Markraw includes software by others, each under its own license: marked, highlight.js, Mermaid, KaTeX, Sparkle and GitHub's Octicons. The [README](https://github.com/carlosrberto/markraw#license) lists them.
 
 ## Versions
 

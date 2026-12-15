@@ -6,7 +6,7 @@ import XCTest
 @MainActor
 final class UpdateServiceTests: XCTestCase {
     private typealias Configuration = UpdateService.Configuration
-    private let feed = "https://github.com/makeinstall-dev/markraw/releases/latest/download/appcast.xml"
+    private let feed = "https://github.com/carlosrberto/markraw/releases/latest/download/appcast.xml"
     private let key = "pfIShU4dEXqPd5ObYNfDBiQWcXozk7estwzTnF9BamQ="
 
     // A release build with an https feed and a public key runs the updater.

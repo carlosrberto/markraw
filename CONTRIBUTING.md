@@ -15,7 +15,7 @@ This guide covers setting up the project, how the code is organized, and how to 
 
 1. **Clone the repo:**
    ```bash
-   git clone https://github.com/makeinstall-dev/markraw.git
+   git clone https://github.com/carlosrberto/markraw.git
    cd markraw
    ```
 
@@ -341,7 +341,7 @@ make release        # 3. Tag, push, create GitHub Release (zip + DMG + appcast.x
 
 ### Homebrew cask
 
-`make release` also publishes the Homebrew cask, `Casks/markraw.rb` in [makeinstall-dev/homebrew-tap](https://github.com/makeinstall-dev/homebrew-tap), so `brew install --cask makeinstall-dev/tap/markraw` installs the new version. After the GitHub Release is created, it writes the cask with `scripts/cask.sh` (version and sha256 of the zip it uploaded) into a clone of the tap at `TAP` (default `../homebrew-tap`, next to this checkout; `make release TAP=path/to/clone` for another place), commits `markraw <version>` there and pushes it. Before tagging, it stops if that clone has uncommitted changes or can't be fast-forwarded. Without a clone at `TAP`, it skips the cask and says so, and the rest of the release works as before. If the cask step fails after the release is published, the zip is kept: fix the error and run `make release-cask`. `make undo-release` reverts the tap's last commit when it is `markraw <version>`.
+`make release` also publishes the Homebrew cask, `Casks/markraw.rb` in [carlosrberto/homebrew-tap](https://github.com/carlosrberto/homebrew-tap), so `brew install --cask carlosrberto/tap/markraw` installs the new version. After the GitHub Release is created, it writes the cask with `scripts/cask.sh` (version and sha256 of the zip it uploaded) into a clone of the tap at `TAP` (default `../homebrew-tap`, next to this checkout; `make release TAP=path/to/clone` for another place), commits `markraw <version>` there and pushes it. Before tagging, it stops if that clone has uncommitted changes or can't be fast-forwarded. Without a clone at `TAP`, it skips the cask and says so, and the rest of the release works as before. If the cask step fails after the release is published, the zip is kept: fix the error and run `make release-cask`. `make undo-release` reverts the tap's last commit when it is `markraw <version>`.
 
 `scripts/cask.sh v<version>` prints the cask for a published release without writing anything (it downloads the zip with `gh`). To check a change to the cask, copy its output into a throwaway tap (`brew tap-new <user>/<name>`, then `Casks/markraw.rb` in it), run `brew trust --cask <user>/<name>/markraw`, `brew style --cask` and `brew audit --cask --strict` on `<user>/<name>/markraw`, then `brew untrust` and `brew untap` it. The reasons for each stanza are in [0029](docs/decisions/0029-the-homebrew-cask-lives-in-the-maintainer-s-tap-and-make-release-updates-it.md).
 
@@ -478,7 +478,7 @@ A virtual machine gives a clean macOS without a second Mac. VirtualBuddy and UTM
 
 ## Reporting issues
 
-Open an issue at [GitHub Issues](https://github.com/makeinstall-dev/markraw/issues) and pick a form (`.github/ISSUE_TEMPLATE/`):
+Open an issue at [GitHub Issues](https://github.com/carlosrberto/markraw/issues) and pick a form (`.github/ISSUE_TEMPLATE/`):
 
 - **Bug report** (`bug_report.yml`, label `bug`): Markraw and macOS versions, steps to reproduce, expected and actual result, and optionally the Markdown that shows the problem.
 - **Feature request** (`feature_request.yml`, label `enhancement`): what you're trying to do and what Markraw could do about it.

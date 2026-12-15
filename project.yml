@@ -76,7 +76,7 @@ targets:
         # Sparkle: where release builds look for updates, and the EdDSA public
         # key that verifies them (from `make sparkle-keys`). While the key is
         # empty the updater stays off, so builds without one never prompt.
-        SPARKLE_FEED_URL: https://github.com/makeinstall-dev/markraw/releases/latest/download/appcast.xml
+        SPARKLE_FEED_URL: https://github.com/carlosrberto/markraw/releases/latest/download/appcast.xml
         SPARKLE_PUBLIC_ED_KEY: "a3Y4/BLNEqxj1oizy2pIdAAwo6jR2DSyoa+NIc/Krqs="
       configs:
         Screenshots:

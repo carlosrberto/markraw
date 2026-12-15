@@ -28,4 +28,4 @@ If you install Markraw with Homebrew, Homebrew's own [analytics](https://docs.br
 
 ## Questions
 
-Open an issue on [GitHub](https://github.com/makeinstall-dev/markraw/issues), or see [makeinstall.dev](https://makeinstall.dev) for other ways to reach the developer.
+Open an issue on [GitHub](https://github.com/carlosrberto/markraw/issues), or see [about.carlosroberto.dev](https://about.carlosroberto.dev) for other ways to reach the developer.

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Builds the website (website/) and publishes it on GitHub Pages at
-# https://markraw.makeinstall.dev. Runs when a release tag is pushed (make release) and
+# https://markraw.carlosroberto.dev. Runs when a release tag is pushed (make release) and
 # by hand (Actions > Website > Run workflow, on a tag or on main); never on
 # a push to main, which holds docs for features not released yet. See
 # website/README.md ("Deployment") and decisions 0019 and 0023.
@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  SITE_URL: https://markraw.makeinstall.dev/
+  SITE_URL: https://markraw.carlosroberto.dev/
   # The versions make website is used with locally (website/README.md,
   # "Requirements"). Each sha256 is the one the project publishes for the
   # file with that release; scripts/install-website-tools.sh checks it.

@@ -7,7 +7,7 @@ samples, changelog, screenshots, app icon, vendored KaTeX and Mermaid) and
 renders them at build time. Design record:
 [0014](../docs/decisions/0014-the-website-is-built-from-the-repo-s-docs-with-hugo.md).
 
-It's published at <https://markraw.makeinstall.dev> on GitHub Pages, from each release
+It's published at <https://markraw.carlosroberto.dev> on GitHub Pages, from each release
 tag (see [Deployment](#deployment)). `make test` doesn't build it. The pre-push hook runs `make website-check` when the
 pushed commits touch the guide, samples, changelog, screenshots,
 `website/` or another mounted file.
@@ -57,9 +57,9 @@ Gitignored output: `website/public/`, `website/resources/`,
 Decision records:
 [0019](../docs/decisions/0019-the-website-is-hosted-on-github-pages-and-published-from-release-tags.md)
 (hosting and the deploy rule) and
-[0023](../docs/decisions/0023-the-repo-the-tap-and-the-website-live-under-the-makeinstall-dev-organization.md)
+[0033](../docs/decisions/0033-the-repo-the-tap-and-the-website-live-under-the-maintainer-s-account-with-the-organization-kept-for-its-redirects.md)
 (the address). `.github/workflows/website.yml` builds the site and
-publishes it on GitHub Pages at `https://markraw.makeinstall.dev`.
+publishes it on GitHub Pages at `https://markraw.carlosroberto.dev`.
 Nothing built is committed, and
 there's no `gh-pages` branch.
 
@@ -85,7 +85,7 @@ It never runs on a push to `main`.
 | --- | --- | --- |
 | `build` | Check out | The tag or branch the run is for |
 | | `scripts/install-website-tools.sh` | Downloads Hugo and Tailwind's CLI for Linux x86-64 from their GitHub releases, at the workflow's versions, and stops if a sha256 differs |
-| | `scripts/website.sh build` | The same build as `make website SITE_URL=https://markraw.makeinstall.dev/`, with the tools' full output |
+| | `scripts/website.sh build` | The same build as `make website SITE_URL=https://markraw.carlosroberto.dev/`, with the tools' full output |
 | | `scripts/check-website-output.sh` | Fails if a page is missing (home, docs, download, changelog, gallery, `404.html`, `sitemap.xml`, `robots.txt`), if a canonical link, `og:url`, `og:image` or sitemap entry doesn't start with the base URL, or if a `localhost` address is left |
 | | `actions/upload-pages-artifact` | Uploads `website/public` |
 | `deploy` | `actions/deploy-pages` | Publishes the artifact to the `github-pages` environment |
@@ -102,31 +102,36 @@ with `aliases` in `data/docs.toml`.
 To try the deploy build locally:
 
 ```sh
-make website SITE_URL=https://markraw.makeinstall.dev/
-scripts/check-website-output.sh website/public https://markraw.makeinstall.dev/
+make website SITE_URL=https://markraw.carlosroberto.dev/
+scripts/check-website-output.sh website/public https://markraw.carlosroberto.dev/
 ```
 
 The settings on GitHub and the DNS records aren't in the repo:
 
 - **Repo → Settings → Pages:** source *GitHub Actions*, custom domain
-  `markraw.makeinstall.dev`, *Enforce HTTPS* on. GitHub issues the
+  `markraw.carlosroberto.dev`, *Enforce HTTPS* on. GitHub issues the
   certificate. No `CNAME` file: a workflow deploy ignores it.
 - **Repo → Settings → Environments → `github-pages`:** deployments
   allowed from `main` and from tags matching `v*`. Without the tag rule,
   a release tag's deploy is refused.
-- **DNS** (`makeinstall.dev`, at Cloudflare): a CNAME `markraw` →
-  `makeinstall-dev.github.io`, set to *DNS only*. Proxied through
+- **DNS** (`carlosroberto.dev`, at Cloudflare): a CNAME `markraw` →
+  `carlosrberto.github.io`, set to *DNS only*. Proxied through
   Cloudflare, GitHub can't issue the certificate.
-- **Organization → Settings → Pages:** `makeinstall.dev` is a verified
+- **Account → Settings → Pages:** `carlosroberto.dev` is a verified
   domain, so no other account can serve a Pages site at it or its
-  subdomains. Its `_github-pages-challenge-makeinstall-dev` TXT record
-  has to stay; removing it un-verifies the domain.
+  subdomains. Its `_github-pages-challenge-carlosrberto` TXT record has
+  to stay; removing it un-verifies the domain.
+- **The old address** (`makeinstall.dev`, at Cloudflare): an A record
+  `markraw` → `192.0.2.1` (a placeholder nothing answers at), proxied,
+  with a Redirect Rule for `markraw.makeinstall.dev` that answers 301 to
+  `concat("https://markraw.carlosroberto.dev", http.request.uri.path)`,
+  query string kept. Released copies link to the old address from the
+  Help menu and the About window, so it stays, and `makeinstall.dev`
+  stays registered
+  ([0033](../docs/decisions/0033-the-repo-the-tap-and-the-website-live-under-the-maintainer-s-account-with-the-organization-kept-for-its-redirects.md)).
 
-Another app gets its site the same way: a CNAME `<app>` →
-`makeinstall-dev.github.io` and its repo's custom domain; the
-organization's verification already covers it. A Pages site can be up to
-1 GB, with a soft limit of about 100 GB of traffic a month; this one is
-about 15 MB.
+A Pages site can be up to 1 GB, with a soft limit of about 100 GB of
+traffic a month; this one is about 15 MB.
 
 ### Page views
 

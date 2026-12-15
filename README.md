@@ -2,7 +2,7 @@
 
 A Markdown reader and editor for your Mac. Open several folders in one window, find any file or any line, and read, edit or split with a preview that renders like GitHub.
 
-Markraw is free and open source. To download it or read the guide, go to [markraw.makeinstall.dev](https://markraw.makeinstall.dev).
+Markraw is free and open source. To download it or read the guide, go to [markraw.carlosroberto.dev](https://markraw.carlosroberto.dev).
 
 ![Markraw showing a document with its table of contents](docs/readme-screenshot.png)
 
@@ -33,9 +33,9 @@ _More [screenshots](docs/screenshots.md): edit and split views, dark mode, setti
 
 ## Download
 
-**[Download the latest release](https://github.com/makeinstall-dev/markraw/releases/latest)**, or see [all releases](https://github.com/makeinstall-dev/markraw/releases).
+**[Download the latest release](https://github.com/carlosrberto/markraw/releases/latest)**, or see [all releases](https://github.com/carlosrberto/markraw/releases).
 
-With [Homebrew](https://brew.sh), type `brew install --cask makeinstall-dev/tap/markraw` in Terminal ([Installing with Homebrew](docs/guide/installation.md#installing-with-homebrew)).
+With [Homebrew](https://brew.sh), type `brew install --cask carlosrberto/tap/markraw` in Terminal ([Installing with Homebrew](docs/guide/installation.md#installing-with-homebrew)).
 
 Markraw is signed and checked by Apple, so it opens like any app you download: macOS asks once whether you want to open it. From then on, Markraw keeps itself up to date ([Updating Markraw](docs/guide/installation.md#updating-markraw)).
 
@@ -43,7 +43,7 @@ Version 1.13.0 and earlier weren't signed, and macOS blocks them the first time;
 
 ## Documentation
 
-- **[User guide](docs/USER_GUIDE.md):** installing, opening files and folders, editing, search, export, settings, every shortcut, and fixes for common problems. The same guide is on the [website](https://markraw.makeinstall.dev).
+- **[User guide](docs/USER_GUIDE.md):** installing, opening files and folders, editing, search, export, settings, every shortcut, and fixes for common problems. The same guide is on the [website](https://markraw.carlosroberto.dev).
 - **[Sample documents](samples/README.md):** one file for each kind of content Markraw shows (text, images, tables, code, diagrams, math, alerts, front matter). Open the `samples` folder in Markraw to try them.
 - **[Changelog](CHANGELOG.md):** what changed in each version.
 - **[Contributing](CONTRIBUTING.md):** building Markraw, how it's organized, and how to send changes.

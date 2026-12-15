@@ -15,7 +15,7 @@ tag="${1:?usage: scripts/cask.sh <tag, e.g. v1.14.0> [Markraw-<version>.zip]}"
 [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "cask: '$tag' isn't a tag like v1.14.0" >&2; exit 1; }
 version="${tag#v}"
 zip_name="Markraw-$version.zip"
-repo="makeinstall-dev/markraw"
+repo="carlosrberto/markraw"
 
 if [[ -n "${2:-}" ]]; then
 	zip="$2"
@@ -43,7 +43,7 @@ cask "markraw" do
       verified: "github.com/$repo/"
   name "Markraw"
   desc "Markdown reader and editor with a GitHub-style preview"
-  homepage "https://markraw.makeinstall.dev/"
+  homepage "https://markraw.carlosroberto.dev/"
 
   livecheck do
     url "https://github.com/$repo/releases/latest/download/appcast.xml"

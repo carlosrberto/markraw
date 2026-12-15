@@ -10,13 +10,13 @@ disableKinds    = ["taxonomy", "term", "rss"]
 
 [params]
 description = "A Markdown reader and editor for your Mac: open several folders in a window, find anything, and read, edit or split with a preview that renders like GitHub."
-repo        = "https://github.com/makeinstall-dev/markraw"
+repo        = "https://github.com/carlosrberto/markraw"
 branch      = "main"
 minMacOS    = "13.3"
-cask        = "makeinstall-dev/tap/markraw" # Homebrew cask, in the maintainer's tap (decision 0029)
+cask        = "carlosrberto/tap/markraw" # Homebrew cask, in the maintainer's tap (decision 0029)
 # Page views, counted by the maintainer's Umami (content/privacy.md, decision
 # 0031): the tag is only in pages built for statsSite, not local builds.
-statsSite    = "https://markraw.makeinstall.dev/"
+statsSite    = "https://markraw.carlosroberto.dev/"
 statsScript  = "https://stats.makeinstall.dev/s.js"
 statsWebsite = "de215a4f-7646-4865-879d-8311fc2cadda"
 

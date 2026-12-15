@@ -9,7 +9,7 @@
 title = "Who makes Markraw"
 body = """I made Markraw because I wanted to read the docs folders in my repos the way GitHub shows them, without opening a browser. It's my first Mac app.
 
-It's free and open source. If something doesn't work, or you'd like it to do something it doesn't, [open an issue on GitHub](https://github.com/makeinstall-dev/markraw/issues)."""
+It's free and open source. If something doesn't work, or you'd like it to do something it doesn't, [open an issue on GitHub](https://github.com/carlosrberto/markraw/issues)."""
 name = "Carlos Roberto Gomes Junior"
 
 [[feature]]

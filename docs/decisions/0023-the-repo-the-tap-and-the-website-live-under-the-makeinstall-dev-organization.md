@@ -1,6 +1,6 @@
 # 0023. The repo, the tap and the website live under the makeinstall-dev organization
 
-- Status: accepted, supersedes [0019](0019-the-website-is-hosted-on-github-pages-and-published-from-release-tags.md)
+- Status: superseded by [0033](0033-the-repo-the-tap-and-the-website-live-under-the-maintainer-s-account-with-the-organization-kept-for-its-redirects.md)
 - Date: 2026-11-25
 
 ## Context

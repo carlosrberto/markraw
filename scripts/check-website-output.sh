@@ -8,7 +8,7 @@
 # .github/workflows/website.yml after scripts/website.sh build.
 #
 # Usage: scripts/check-website-output.sh <folder> <base URL>
-#        e.g. scripts/check-website-output.sh website/public https://markraw.makeinstall.dev/
+#        e.g. scripts/check-website-output.sh website/public https://markraw.carlosroberto.dev/
 
 set -uo pipefail
 

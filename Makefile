@@ -137,7 +137,7 @@ endef
 #   GH = GH_TOKEN=$$(gh auth token --user <account>) gh
 GH ?= gh
 
-# The clone of the Homebrew tap (github.com/makeinstall-dev/homebrew-tap) that
+# The clone of the Homebrew tap (github.com/carlosrberto/homebrew-tap) that
 # make release writes the cask into. Without one there, the step is skipped.
 TAP ?= ../homebrew-tap
 CASK_FILE = $(TAP)/Casks/markraw.rb
@@ -444,7 +444,7 @@ else \
 	else \
 		git -C "$(TAP)" commit -q -m "markraw $(CUR_VERSION)" && \
 		git -C "$(TAP)" push -q && \
-		echo "Pushed the cask for $(CUR_VERSION) to $(TAP): brew install --cask makeinstall-dev/tap/markraw" || exit 1; \
+		echo "Pushed the cask for $(CUR_VERSION) to $(TAP): brew install --cask carlosrberto/tap/markraw" || exit 1; \
 	fi; \
 fi
 endef

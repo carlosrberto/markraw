@@ -65,10 +65,10 @@ struct AboutView: View {
 
             // Website, then GitHub. The address is passed as a String so
             // SwiftUI shows it as is instead of looking it up for translation.
-            Link(Self.websiteName, destination: URL(string: "https://markraw.makeinstall.dev")!)
+            Link(Self.websiteName, destination: URL(string: "https://markraw.carlosroberto.dev")!)
                 .font(.caption)
 
-            Link("View on GitHub", destination: URL(string: "https://github.com/makeinstall-dev/markraw")!)
+            Link("View on GitHub", destination: URL(string: "https://github.com/carlosrberto/markraw")!)
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
@@ -78,7 +78,7 @@ struct AboutView: View {
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
                     .multilineTextAlignment(.center)
-                Link("View License", destination: URL(string: "https://github.com/makeinstall-dev/markraw/blob/main/LICENSE")!)
+                Link("View License", destination: URL(string: "https://github.com/carlosrberto/markraw/blob/main/LICENSE")!)
                     .font(.caption2)
             }
         }
@@ -86,7 +86,7 @@ struct AboutView: View {
         .frame(width: 300, height: 350)
     }
 
-    private static let websiteName = "markraw.makeinstall.dev"
+    private static let websiteName = "markraw.carlosroberto.dev"
 
     /// Copyright shown in the About window — sourced from the bundle's
     /// NSHumanReadableCopyright (Info.plist) so there's a single source of truth.

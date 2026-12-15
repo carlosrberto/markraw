@@ -17,7 +17,7 @@ The project's `Makefile` runs the usual steps for you (`make help` lists them al
 
 ```bash
 # Get the code
-git clone https://github.com/makeinstall-dev/markraw.git
+git clone https://github.com/carlosrberto/markraw.git
 cd markraw
 
 # First time only: installs xcodegen and create-dmg, sets up the git hooks and creates the Xcode project
@@ -56,7 +56,7 @@ make install
 
 A copy you build this way is signed for your own Mac only, not by a registered developer. If you copy it to another Mac, macOS blocks it the first time; [macOS blocks the app](troubleshooting.md#macos-blocks-the-app) shows how to open it. It also doesn't update itself: it has no **Check for Updates…**, so the official release never replaces your build. To get a newer version, build it again.
 
-`make dist` and `make dmg` build the `.zip` and the disk image that a release ships. They stop unless an Apple Developer ID certificate and notarization (Apple's malware check) are set up on your Mac, as described under [Signing and notarization](https://github.com/makeinstall-dev/markraw/blob/main/CONTRIBUTING.md#signing-and-notarization).
+`make dist` and `make dmg` build the `.zip` and the disk image that a release ships. They stop unless an Apple Developer ID certificate and notarization (Apple's malware check) are set up on your Mac, as described under [Signing and notarization](https://github.com/carlosrberto/markraw/blob/main/CONTRIBUTING.md#signing-and-notarization).
 
 ## Regenerating the screenshots
 
