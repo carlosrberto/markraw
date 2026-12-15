@@ -136,7 +136,7 @@ traffic a month; this one is about 15 MB.
 ### Page views
 
 The published site counts page views with Umami on the maintainer's
-server, `stats.makeinstall.dev`
+server, `stats.carlosroberto.dev`
 ([0031](../docs/decisions/0031-the-website-counts-page-views-with-self-hosted-umami-without-cookies-or-stored-ip-addresses.md)).
 `layouts/_partials/head/stats.html` adds the script tag, with
 `data-do-not-track="true"`, only when the build's base URL equals
@@ -145,7 +145,7 @@ website-serve` and `make website-check` count nothing. The script, the
 website id and the site address are in `hugo.toml`. The privacy page,
 `content/privacy.md`, says what the server stores; change it when the
 server's settings change. Page views show up in the Umami dashboard at
-`https://stats.makeinstall.dev` within a minute of a visit.
+`https://stats.carlosroberto.dev` within a minute of a visit.
 
 ### Upgrading the tools
 

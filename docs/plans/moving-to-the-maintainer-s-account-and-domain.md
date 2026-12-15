@@ -10,6 +10,7 @@ The decisions are in [0033](../decisions/0033-the-repo-the-tap-and-the-website-l
 - The old feed address redirects to the latest `appcast.xml` under the new owner, and a tap installed as `makeinstall-dev/tap` fetches through the redirect (both checked after the transfer).
 - `carlosroberto.dev` verified on the account; CNAME `markraw` → `carlosrberto.github.io` (DNS only); the repo's Pages custom domain set and its certificate issued.
 - Every current address in the repo changed, record 0033 written.
+- Umami moved to `stats.carlosroberto.dev`, and the site loads its script from there.
 
 ## Left
 
