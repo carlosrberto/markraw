@@ -117,6 +117,7 @@
 		CAAA9BC4DF5B9E52FD182E71 /* LinkRoutingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0146B81050945964AF5B373 /* LinkRoutingTests.swift */; };
 		CB9C9C99180B72B5E8EEBB33 /* QuickLookExtension.appex in Embed Dependencies */ = {isa = PBXBuildFile; fileRef = 1E4D03B6A477FF027FD099BF /* QuickLookExtension.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		CC062992FBD0273C71671573 /* SessionRestoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 459201239BB2761518B3CC30 /* SessionRestoreTests.swift */; };
+		D036E499F3DEE4A8D614D7F0 /* TabBarLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B9BB2E400148CDEA5659C8F /* TabBarLayoutTests.swift */; };
 		D257B73270374CACFD66894C /* FileSearchServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFBFD3DF5BB365E4F8B99AEA /* FileSearchServiceTests.swift */; };
 		D324FE5AD711D62AA27D4FAE /* LaunchModeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC5B24EAC0E97407D6D08473 /* LaunchModeTests.swift */; };
 		D4D983017C161AEB7BCBF955 /* github-highlight-dark.css in Resources */ = {isa = PBXBuildFile; fileRef = 7FE4B29D829F3247A8AB810D /* github-highlight-dark.css */; };
@@ -322,6 +323,7 @@
 		9757261D2A79D80F87AC0847 /* FuzzyMatch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FuzzyMatch.swift; sourceTree = "<group>"; };
 		97E1954F2ED151AB40044890 /* website.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = website.yml; sourceTree = "<group>"; };
 		9AA0EC9FE22987D487B16058 /* FileScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileScanner.swift; sourceTree = "<group>"; };
+		9B9BB2E400148CDEA5659C8F /* TabBarLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabBarLayoutTests.swift; sourceTree = "<group>"; };
 		9C6E91FA32B8B5C9A52184E9 /* config.yml */ = {isa = PBXFileReference; lastKnownFileType = text.yaml; path = config.yml; sourceTree = "<group>"; };
 		9D0B9AEDD157461E23A57005 /* 0021-releases-are-signed-with-a-developer-id-that-stays-out-of-the-repository.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0021-releases-are-signed-with-a-developer-id-that-stays-out-of-the-repository.md"; sourceTree = "<group>"; };
 		9D4FAB923C0141101DAE458E /* 0032-each-window-owns-one-preview-web-view-which-swiftui-s-views-only-contain.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0032-each-window-owns-one-preview-web-view-which-swiftui-s-views-only-contain.md"; sourceTree = "<group>"; };
@@ -391,6 +393,7 @@
 		E6F733B2B60D8B058276F485 /* 0027-the-update-signing-key-is-eddsa-kept-in-the-keychain-and-backed-up-outside-the-repository.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0027-the-update-signing-key-is-eddsa-kept-in-the-keychain-and-backed-up-outside-the-repository.md"; sourceTree = "<group>"; };
 		E86F04EF35626C6E9620DD58 /* HTMLRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTMLRenderer.swift; sourceTree = "<group>"; };
 		ECC093A08CAAC755CFB0B9C3 /* CONTRIBUTING.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = CONTRIBUTING.md; sourceTree = "<group>"; };
+		EDDE6995D142288622C84E85 /* 0033-the-repo-the-tap-and-the-website-live-under-the-maintainer-s-account-with-the-organization-kept-for-its-redirects.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "0033-the-repo-the-tap-and-the-website-live-under-the-maintainer-s-account-with-the-organization-kept-for-its-redirects.md"; sourceTree = "<group>"; };
 		F0237E7F56B4616E18CA54CB /* cask.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = cask.sh; sourceTree = "<group>"; };
 		F11DF8640D47566D200B6068 /* MarkrawScreenshots.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MarkrawScreenshots.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		F3114B32618643CFAAC55555 /* FuzzyMatchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FuzzyMatchTests.swift; sourceTree = "<group>"; };
@@ -475,6 +478,7 @@
 				0375CB4E808156AEF3E84BAB /* 0030-sparkle-updates-the-app-only-in-release-builds-signed-by-a-team-with-a-key-and-an-https-feed.md */,
 				71ED39DD894C8EC0D933238F /* 0031-the-website-counts-page-views-with-self-hosted-umami-without-cookies-or-stored-ip-addresses.md */,
 				9D4FAB923C0141101DAE458E /* 0032-each-window-owns-one-preview-web-view-which-swiftui-s-views-only-contain.md */,
+				EDDE6995D142288622C84E85 /* 0033-the-repo-the-tap-and-the-website-live-under-the-maintainer-s-account-with-the-organization-kept-for-its-redirects.md */,
 				E4D3F2EE6DAFB01BA94F4DF4 /* README.md */,
 			);
 			path = decisions;
@@ -650,6 +654,7 @@
 				587D220F82E9CE764308A40E /* SettingsStoreTests.swift */,
 				FF0DADFEA1C2FD68CEC397EA /* SlugTests.swift */,
 				AB92DFA7F873CE07F2B7F067 /* SplitSearchRefreshTests.swift */,
+				9B9BB2E400148CDEA5659C8F /* TabBarLayoutTests.swift */,
 				E22EBC445555B4E73B215F6D /* TabStateTests.swift */,
 				26DE724D8526A04FDAE0294A /* TabStoreTests.swift */,
 				8CD666CB345B53CDCCDC5305 /* TestSupport.swift */,
@@ -1007,6 +1012,7 @@
 				4D5CDD86038ACE59C0DBE5FA /* SlugTests.swift in Sources */,
 				14098E8B81CD18EB17FCD978 /* SplitSearchRefreshTests.swift in Sources */,
 				A6ED31AF5EF7300F18FDAF9D /* TOCItemTests.swift in Sources */,
+				D036E499F3DEE4A8D614D7F0 /* TabBarLayoutTests.swift in Sources */,
 				E4B3232AB570ED56D6CA4514 /* TabStateTests.swift in Sources */,
 				A8E2629D7E4A7761F96E7E4A /* TabStoreTests.swift in Sources */,
 				D596F5E2841BA8C18FD30520 /* TestSupport.swift in Sources */,
