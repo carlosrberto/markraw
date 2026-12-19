@@ -76,7 +76,7 @@
 #                       Automation Mode)
 #   make screenshots-clean  Unregister Screenshots builds (killed run, or Xcode)
 #   make ui-test TESTS=<class>  Run one MarkrawScreenshots class that isn't a
-#                       docs shot (ThemeSwitchUITests, PDFExportUITests, TitleBarUITests); same
+#                       docs shot (ThemeSwitchUITests, PDFExportUITests, TitleBarUITests, TabBarOverflowUITests); same
 #                       isolation
 #
 # DOCS:
@@ -546,7 +546,7 @@ screenshots: ## Regenerate docs/screenshots from the app (UI tests, isolated bun
 # Running the MarkrawScreenshots scheme from Xcode leaves the same registration
 # behind for a Screenshots build in Xcode's DerivedData (default location, or
 # the custom absolute one set in Xcode), so those are unregistered too.
-ui-test: ## Run one MarkrawScreenshots test class, not docs shots (TESTS=ThemeSwitchUITests, PDFExportUITests, FrontMatterUITests or TitleBarUITests; isolated bundle id; takes over the screen; attachments in build/screenshots/attachments)
+ui-test: ## Run one MarkrawScreenshots test class, not docs shots (TESTS=ThemeSwitchUITests, PDFExportUITests, FrontMatterUITests, TitleBarUITests or TabBarOverflowUITests; isolated bundle id; takes over the screen; attachments in build/screenshots/attachments)
 	@test -n "$(TESTS)" || { echo "usage: make ui-test TESTS=<test class>" >&2; exit 1; }
 	UI_TESTS="$(TESTS)" scripts/screenshots.sh
 

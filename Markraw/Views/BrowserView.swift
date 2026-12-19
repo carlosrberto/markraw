@@ -23,6 +23,8 @@ struct BrowserView: View {
 
                 sidebarContent
                     .frame(width: sidebarWidth)
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("sidebar")
                     .transition(.move(edge: .leading).combined(with: .opacity))
 
                 DraggableDivider(width: $sidebarWidth, minWidth: 200, maxWidth: 400)

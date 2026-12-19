@@ -38,6 +38,8 @@ struct TabBarView: View {
             .frame(height: 34)
             .background(Color(.windowBackgroundColor))
             .overlay(Divider(), alignment: .bottom)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("tab-bar")
         }
     }
 
@@ -160,6 +162,7 @@ struct TabItemView: View {
                 .padding(.vertical, 8)
             }
             .buttonStyle(.plain)
+            .accessibilityIdentifier("tab-\(tab.fileURL.lastPathComponent)")
 
             // Close button — separate sibling, not nested
             Button {
