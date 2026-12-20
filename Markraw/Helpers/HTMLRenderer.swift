@@ -365,7 +365,9 @@ enum HTMLRenderer {
                 if (hasRender) {
                     MarkrawRender.configure({
                         assetBase: '\(assetsOrigin)/',
-                        mermaidTheme: '\(c.isDark ? "dark" : "default")'
+                        mermaidTheme: '\(c.isDark ? "dark" : "default")',
+                        // Zoom controls on diagrams; hidden when printing.
+                        diagramZoom: true
                     });
                     MarkrawRender.install(marked);
                 }

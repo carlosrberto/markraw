@@ -20,6 +20,22 @@ graph TD
 
 If a diagram has a mistake in it, Markraw shows a box with Mermaid's error message in its place. Diagrams switch between light and dark colors with the Markdown theme.
 
+### Zooming into a diagram
+
+A large diagram can be shrunk to fit the page until its labels are hard to read. When you point at a diagram, buttons appear in its top-right corner:
+
+| Button | What it does |
+|---|---|
+| **+** and **−** | zoom in and out, inside the diagram's own space on the page |
+| the circular arrow | go back to the normal size |
+| the four corners | open the diagram over the whole window, sized to fill it |
+
+Inside the diagram you can also zoom by pinching on the trackpad or by scrolling while you hold Command (⌘), and drag a zoomed diagram to see another part of it. Scrolling without ⌘ still scrolls the document.
+
+In the full-window view, scrolling moves the diagram, the buttons zoom in and out, the circular arrow fits the diagram to the window again, and the × button or the Esc key takes you back to the document.
+
+The buttons also work in an exported HTML file. They don't appear in PDFs or printouts, where a diagram is always printed at its normal size, or in Finder's QuickLook preview.
+
 Math can be written four ways:
 
 | You write | You see |

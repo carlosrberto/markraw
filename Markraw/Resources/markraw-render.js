@@ -31,7 +31,11 @@
 
     var config = {
         assetBase: 'markraw-preview://assets/',
-        mermaidTheme: 'default'
+        mermaidTheme: 'default',
+        // Zoom controls on rendered diagrams (buttons on hover, pinch or
+        // ⌘-scroll, drag, an expanded view). The app's page and its HTML
+        // export turn it on; QuickLook leaves it off.
+        diagramZoom: false
     };
 
     // Subtrees whose text isn't searchable prose: KaTeX's hidden MathML copy
@@ -39,7 +43,7 @@
     // yet-rendered placeholders (their text is about to be replaced).
     // Math whose rendering failed keeps its TeX visible, so it stays
     // searchable (like the editor, which searches the source).
-    var SEARCH_SKIP = '.katex-mathml, svg, pre.mermaid, .mermaid-diagram, .math:not(.math-rendered):not(.math-failed)';
+    var SEARCH_SKIP = '.katex-mathml, svg, pre.mermaid, .mermaid-diagram, .mermaid-overlay, .math:not(.math-rendered):not(.math-failed)';
     // How long search/scroll wait on a render before going ahead anyway.
     var RENDER_WAIT_TIMEOUT_MS = 5000;
 
@@ -260,14 +264,308 @@
             '.markdown-body div.math-display { margin: 0 0 16px; }',
             '.markdown-body .math-display .katex-display { margin: 0.5em 0; }',
             '.markdown-body .mermaid-diagram { margin: 0 0 16px; text-align: center; overflow-x: auto; }',
-            '.markdown-body .mermaid-diagram svg { max-width: 100%; height: auto; }',
+            '.markdown-body .mermaid-diagram svg:not(.mermaid-icon) { max-width: 100%; height: auto; }',
             '.markdown-body .mermaid-diagram.mermaid-stale { opacity: 0.6; }',
             '.markdown-body .mermaid-error { margin: 0 0 16px; padding: 8px 12px; border-radius: 6px;',
             '  border: 1px solid rgba(207, 34, 46, 0.45); background: rgba(207, 34, 46, 0.08); }',
             '.markdown-body .mermaid-error-title { font-weight: 600; color: #cf222e; }',
             '@media print { .markdown-body .mermaid-diagram, .markdown-body .math-display { break-inside: avoid; } }'
-        ].join('\n');
+        ].concat(ZOOM_CSS).join('\n');
         document.head.appendChild(style);
+    }
+
+    // ---------------------------------------------------------- diagram zoom
+    //
+    // With config.diagramZoom, each rendered diagram's SVG sits in a canvas
+    // inside a viewport that clips it: `.mermaid-diagram > .mermaid-viewport
+    // > .mermaid-canvas > svg`, plus a toolbar shown on hover (zoom in, zoom
+    // out, reset, expand). Zooming is a CSS transform on the canvas, so the
+    // page's layout never moves and the SVG stays sharp. In the box: the
+    // buttons, a pinch on the trackpad (WebKit's gesture events) or ⌘-scroll
+    // (a pinch arrives as ctrl-wheel in other browsers) zoom around the
+    // pointer, and a zoomed diagram can be dragged; a plain scroll still
+    // scrolls the page. Expand shows a copy of the diagram over the whole
+    // window, fitted to it, where a plain scroll also pans; Esc closes it.
+    // Print: no controls, no transform (the diagram prints as it lays out).
+
+    var ZOOM_CSS = [
+        '.markdown-body .mermaid-diagram.mermaid-zoomable { position: relative; overflow: visible; }',
+        '.mermaid-viewport { position: relative; overflow: hidden; }',
+        // A block, not inline-block: Mermaid's SVG is width="100%" (capped by
+        // its max-width), and a percentage of a shrink-to-fit box resolves to
+        // nothing, so the SVG fell back to 300px.
+        '.mermaid-canvas { display: block; transform-origin: 0 0; }',
+        '.mermaid-viewport.mermaid-zoomed { cursor: grab; }',
+        '.mermaid-viewport.mermaid-dragging { cursor: grabbing; }',
+        '.mermaid-toolbar { position: absolute; top: 6px; right: 6px; display: flex; gap: 2px; padding: 2px;',
+        '  border-radius: 6px; border: 1px solid var(--borderColor-default, rgba(127, 127, 127, 0.3));',
+        '  background: var(--bgColor-default, Canvas); opacity: 0; transition: opacity 0.12s; z-index: 1; }',
+        '.mermaid-diagram:hover > .mermaid-toolbar, .mermaid-toolbar:focus-within { opacity: 1; }',
+        '.mermaid-toolbar button { display: flex; align-items: center; justify-content: center;',
+        '  width: 26px; height: 26px; padding: 0; margin: 0; border: 0; border-radius: 4px; background: transparent;',
+        '  color: var(--fgColor-muted, GrayText); cursor: pointer; }',
+        '.mermaid-toolbar button:hover { background: rgba(127, 127, 127, 0.16); color: var(--fgColor-default, CanvasText); }',
+        '.mermaid-toolbar svg { width: 16px; height: 16px; }',
+        '.mermaid-overlay { position: fixed; inset: 0; z-index: 2147483000; margin: 0 !important; padding: 0 !important;',
+        '  max-width: none !important; width: auto !important; }',
+        '.mermaid-overlay .mermaid-viewport { position: absolute; inset: 0; cursor: grab; }',
+        '.mermaid-overlay .mermaid-canvas { position: absolute; left: 0; top: 0; }',
+        '.mermaid-overlay .mermaid-canvas svg { max-width: none !important; }',
+        '.mermaid-overlay .mermaid-toolbar { opacity: 1; top: 12px; right: 12px; }',
+        '@media print { .mermaid-toolbar, .mermaid-overlay { display: none !important; }',
+        '  .mermaid-canvas { transform: none !important; } }'
+    ];
+
+    var ICONS = {
+        zoomIn: '<path d="M8 3v10M3 8h10"/>',
+        zoomOut: '<path d="M3 8h10"/>',
+        reset: '<path d="M3.2 6.2A5 5 0 1 1 3 9.5"/><path d="M3 2.5v3.8h3.8"/>',
+        expand: '<path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/>',
+        close: '<path d="M4 4l8 8M12 4l-8 8"/>'
+    };
+
+    function toolbarButton(action, label, icon) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'mermaid-' + action;
+        button.title = label;
+        button.setAttribute('aria-label', label);
+        button.innerHTML = '<svg class="mermaid-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"' +
+            ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + icon + '</svg>';
+        return button;
+    }
+
+    /// Zoom and pan for `canvas` inside `viewport`. `options`: minScale,
+    /// maxScale, panAlways (drag even at the starting zoom), wheelPans (a
+    /// plain scroll pans instead of scrolling the page).
+    function makeZoomable(viewport, canvas, options) {
+        var state = { s: 1, x: 0, y: 0 };
+        var identity = { s: 1, x: 0, y: 0 };
+
+        function isIdentity() { return state.s === 1 && state.x === 0 && state.y === 0; }
+
+        function apply() {
+            canvas.style.transform = isIdentity() ? '' :
+                'translate(' + state.x + 'px, ' + state.y + 'px) scale(' + state.s + ')';
+            viewport.classList.toggle('mermaid-zoomed', !isIdentity());
+            viewport.dataset.zoom = String(Math.round(state.s * 1000) / 1000);
+        }
+
+        function set(next) {
+            state = { s: next.s, x: next.x, y: next.y };
+            apply();
+        }
+
+        /// Scale by `factor` keeping the point under (clientX, clientY) still.
+        function zoomAt(factor, clientX, clientY) {
+            var next = Math.min(options.maxScale, Math.max(options.minScale, state.s * factor));
+            if (next === state.s) return;
+            var rect = viewport.getBoundingClientRect();
+            var px = clientX - rect.left - canvas.offsetLeft;
+            var py = clientY - rect.top - canvas.offsetTop;
+            var k = next / state.s;
+            set({ s: next, x: px - (px - state.x) * k, y: py - (py - state.y) * k });
+        }
+
+        function zoomCenter(factor) {
+            var rect = viewport.getBoundingClientRect();
+            zoomAt(factor, rect.left + rect.width / 2, rect.top + rect.height / 2);
+        }
+
+        viewport.addEventListener('wheel', function (e) {
+            if (e.ctrlKey || e.metaKey) {
+                e.preventDefault();
+                zoomAt(Math.exp(-e.deltaY * 0.01), e.clientX, e.clientY);
+            } else if (options.wheelPans) {
+                e.preventDefault();
+                set({ s: state.s, x: state.x - e.deltaX, y: state.y - e.deltaY });
+            }
+        }, { passive: false });
+
+        // A trackpad pinch in WebKit: gesturestart/change with a cumulative scale.
+        var gestureStart = 1;
+        viewport.addEventListener('gesturestart', function (e) {
+            e.preventDefault();
+            gestureStart = state.s;
+        });
+        viewport.addEventListener('gesturechange', function (e) {
+            e.preventDefault();
+            zoomAt(gestureStart * e.scale / state.s, e.clientX, e.clientY);
+        });
+        viewport.addEventListener('gestureend', function (e) { e.preventDefault(); });
+
+        var drag = null;
+        viewport.addEventListener('pointerdown', function (e) {
+            if (e.button !== 0 || (!options.panAlways && isIdentity())) return;
+            drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+            try { viewport.setPointerCapture(e.pointerId); } catch (err) { /* not an active pointer */ }
+            viewport.classList.add('mermaid-dragging');
+            e.preventDefault();
+        });
+        viewport.addEventListener('pointermove', function (e) {
+            if (!drag || e.pointerId !== drag.id) return;
+            var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+            drag.x = e.clientX;
+            drag.y = e.clientY;
+            set({ s: state.s, x: state.x + dx, y: state.y + dy });
+        });
+        function endDrag(e) {
+            if (!drag || e.pointerId !== drag.id) return;
+            drag = null;
+            viewport.classList.remove('mermaid-dragging');
+        }
+        viewport.addEventListener('pointerup', endDrag);
+        viewport.addEventListener('pointercancel', endDrag);
+
+        apply();
+        return {
+            get: function () { return { s: state.s, x: state.x, y: state.y }; },
+            set: set,
+            reset: function () { set(identity); },
+            zoomIn: function () { zoomCenter(1.25); },
+            zoomOut: function () { zoomCenter(1 / 1.25); },
+            zoomAt: zoomAt
+        };
+    }
+
+    /// Wraps a rendered diagram's SVG for zooming and adds its toolbar.
+    function addZoomControls(div) {
+        var svg = div.querySelector('svg');
+        if (!svg) return;
+        var viewport = document.createElement('div');
+        viewport.className = 'mermaid-viewport';
+        var canvas = document.createElement('div');
+        canvas.className = 'mermaid-canvas';
+        div.insertBefore(viewport, svg);
+        canvas.appendChild(svg);
+        viewport.appendChild(canvas);
+        div.classList.add('mermaid-zoomable');
+
+        var zoom = makeZoomable(viewport, canvas, { minScale: 0.5, maxScale: 8, panAlways: false, wheelPans: false });
+        div.markrawZoom = zoom;
+
+        var toolbar = document.createElement('div');
+        toolbar.className = 'mermaid-toolbar';
+        var buttons = [
+            [toolbarButton('zoom-in', 'Zoom in', ICONS.zoomIn), zoom.zoomIn],
+            [toolbarButton('zoom-out', 'Zoom out', ICONS.zoomOut), zoom.zoomOut],
+            [toolbarButton('zoom-reset', 'Reset zoom', ICONS.reset), zoom.reset],
+            [toolbarButton('expand', 'Expand diagram', ICONS.expand), function (button) { openOverlay(svg, button); }]
+        ];
+        buttons.forEach(function (pair) {
+            pair[0].addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                pair[1](pair[0]);
+            });
+            toolbar.appendChild(pair[0]);
+        });
+        div.appendChild(toolbar);
+    }
+
+    /// Gives `node` the zoom `prev` had, when both show `source`.
+    function carryZoom(prev, node, source) {
+        node.markrawSource = source;
+        if (!prev || prev.markrawSource !== source || !prev.markrawZoom || !node.markrawZoom) return;
+        node.markrawZoom.set(prev.markrawZoom.get());
+    }
+
+    /// The first opaque background among the page's elements, for the
+    /// expanded view (the theme's colors live on different elements in the
+    /// app and in an exported file).
+    function pageBackground() {
+        var candidates = [document.getElementById('content'), document.body, document.documentElement];
+        for (var i = 0; i < candidates.length; i++) {
+            if (!candidates[i]) continue;
+            var color = getComputedStyle(candidates[i]).backgroundColor;
+            if (color && color !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(color)) return color;
+        }
+        return 'Canvas';
+    }
+
+    var openOverlayState = null;
+
+    /// Shows a copy of `svg` over the whole window, fitted to it.
+    function openOverlay(svg, opener) {
+        closeOverlay();
+        var overlay = document.createElement('div');
+        overlay.className = 'markdown-body mermaid-overlay';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', 'Diagram');
+        overlay.style.background = pageBackground();
+
+        var viewport = document.createElement('div');
+        viewport.className = 'mermaid-viewport';
+        var canvas = document.createElement('div');
+        canvas.className = 'mermaid-canvas';
+        var copy = svg.cloneNode(true);
+        var box = svg.viewBox && svg.viewBox.baseVal;
+        var width = (box && box.width) || svg.getBoundingClientRect().width || 800;
+        var height = (box && box.height) || svg.getBoundingClientRect().height || 600;
+        copy.setAttribute('width', String(width));
+        copy.setAttribute('height', String(height));
+        copy.style.maxWidth = 'none';
+        canvas.appendChild(copy);
+        viewport.appendChild(canvas);
+        overlay.appendChild(viewport);
+
+        var zoom = makeZoomable(viewport, canvas, { minScale: 0.05, maxScale: 16, panAlways: true, wheelPans: true });
+        function fit() {
+            var w = viewport.clientWidth, h = viewport.clientHeight;
+            var s = Math.min(w / width, h / height) * 0.92;
+            zoom.set({ s: s, x: (w - width * s) / 2, y: (h - height * s) / 2 });
+        }
+
+        var toolbar = document.createElement('div');
+        toolbar.className = 'mermaid-toolbar';
+        var close = toolbarButton('close', 'Close', ICONS.close);
+        [
+            [toolbarButton('zoom-in', 'Zoom in', ICONS.zoomIn), zoom.zoomIn],
+            [toolbarButton('zoom-out', 'Zoom out', ICONS.zoomOut), zoom.zoomOut],
+            [toolbarButton('zoom-reset', 'Fit to window', ICONS.reset), fit],
+            [close, closeOverlay]
+        ].forEach(function (pair) {
+            pair[0].addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                pair[1]();
+            });
+            toolbar.appendChild(pair[0]);
+        });
+        overlay.appendChild(toolbar);
+
+        function onKey(e) {
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                e.stopPropagation();
+                closeOverlay();
+            }
+        }
+        document.addEventListener('keydown', onKey, true);
+        function onResize() { fit(); }
+        window.addEventListener('resize', onResize);
+
+        var root = document.documentElement;
+        openOverlayState = {
+            overlay: overlay, opener: opener, onKey: onKey, onResize: onResize,
+            overflow: root.style.overflow, zoom: zoom
+        };
+        root.style.overflow = 'hidden';
+        document.body.appendChild(overlay);
+        fit();
+        close.focus();
+    }
+
+    function closeOverlay() {
+        var open = openOverlayState;
+        if (!open) return;
+        openOverlayState = null;
+        document.removeEventListener('keydown', open.onKey, true);
+        window.removeEventListener('resize', open.onResize);
+        document.documentElement.style.overflow = open.overflow;
+        open.overlay.remove();
+        if (open.opener && open.opener.isConnected) open.opener.focus();
     }
 
     // ------------------------------------------------------------ rendering
@@ -325,6 +623,7 @@
         if (entry.svg !== undefined) {
             div.className = 'mermaid-diagram';
             div.innerHTML = entry.svg;
+            if (config.diagramZoom) addZoomControls(div);
         } else {
             div.className = 'mermaid-error';
             var title = document.createElement('div');
@@ -374,6 +673,9 @@
             if (cached) {
                 var node = diagramNode(cached);
                 pre.replaceWith(node);
+                // The same diagram as before at this position (split-mode
+                // typing elsewhere in the document): keep its zoom.
+                carryZoom(previousDiagrams[i], node, source);
                 current[i] = node;
                 return;
             }
@@ -388,6 +690,7 @@
             pending.push(renderDiagram(source).then(function (entry) {
                 if (!isCurrent()) return;
                 var node = diagramNode(entry);
+                node.markrawSource = source;
                 placeholder.replaceWith(node);
                 current[i] = node;
             }));
@@ -504,6 +807,7 @@
         whenDone: whenDone,
         ensureLib: ensureLib,
         searchableTextNodes: searchableTextNodes,
-        searchableText: searchableText
+        searchableText: searchableText,
+        closeDiagramOverlay: closeOverlay
     };
 })(window);

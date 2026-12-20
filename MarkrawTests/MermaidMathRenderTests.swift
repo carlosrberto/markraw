@@ -52,7 +52,7 @@ final class MermaidMathRenderTests: XCTestCase, WKNavigationDelegate {
     // produces an SVG with the diagram's labels.
     func testMermaidFenceRendersSVG() async throws {
         let wv = try await load("```mermaid\ngraph TD\n  A[Alpha] --> B[Beta]\n```\n")
-        let svgs = try await js(wv, "return document.querySelectorAll('#content .mermaid-diagram svg').length") as? Int
+        let svgs = try await js(wv, "return document.querySelectorAll('#content .mermaid-diagram svg[id^=markraw-mermaid]').length") as? Int
         XCTAssertEqual(svgs, 1)
         let text = try await js(wv, "return document.querySelector('#content .mermaid-diagram').textContent") as? String
         XCTAssertTrue(text?.contains("Alpha") == true && text?.contains("Beta") == true, text ?? "nil")
@@ -75,7 +75,7 @@ final class MermaidMathRenderTests: XCTestCase, WKNavigationDelegate {
         let md = "```mermaid\ngraph LR\n  A --> B\n```\n"
         let wv = try await load(md)
         let call = HTMLRenderer.renderCall(markdown: md + "\nmore text\n", fileDir: "")
-        let svgsRightAfter = try await js(wv, "\(call); return document.querySelectorAll('#content .mermaid-diagram svg').length") as? Int
+        let svgsRightAfter = try await js(wv, "\(call); return document.querySelectorAll('#content .mermaid-diagram svg[id^=markraw-mermaid]').length") as? Int
         XCTAssertEqual(svgsRightAfter, 1)
     }
 
@@ -281,7 +281,7 @@ final class MermaidMathRenderTests: XCTestCase, WKNavigationDelegate {
         try await waitForRender(webView)
         let result = try await js(webView, """
             return [document.querySelectorAll('.katex').length,
-                    document.querySelectorAll('.mermaid-diagram svg').length,
+                    document.querySelectorAll('.mermaid-diagram svg[id^=markraw-mermaid]').length,
                     document.querySelectorAll('script[src], link[href]').length]
             """) as? [Int]
         XCTAssertEqual(result, [1, 1, 0])

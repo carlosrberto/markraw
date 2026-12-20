@@ -54,6 +54,16 @@ final class QuickLookHTMLTests: XCTestCase, WKNavigationDelegate {
         XCTAssertEqual(result?[3] as? Bool, true)
     }
 
+    // The zoom controls are the app's: QuickLook shows diagrams as they lay out.
+    func testDiagramsHaveNoZoomControls() async throws {
+        let wv = try await render("```mermaid\ngraph TD\n  A --> B\n```\n")
+        let result = try await wv.evaluateJavaScript("""
+            [document.querySelectorAll('.mermaid-diagram svg').length,
+             document.querySelectorAll('.mermaid-toolbar, .mermaid-viewport').length]
+            """) as? [Int]
+        XCTAssertEqual(result, [1, 0])
+    }
+
     func testPlainFileLoadsNoLibraries() async throws {
         let wv = try await render("# Plain\n\nIt costs $5 and $10.\n")
         let result = try await wv.evaluateJavaScript(
