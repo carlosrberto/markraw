@@ -2,6 +2,36 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.15.0] - 2026-12-22
+
+### Features
+
+- **webview:** zoom into mermaid diagrams with buttons, a pinch or ⌘-scroll, and an expanded view
+- **website:** count page views with self-hosted umami, respecting do not track
+- **make:** follow the website run with make website-deploy WATCH=1
+- **make:** add make website-deploy to run the website workflow from the terminal
+- link the website from the about window
+
+### Bug Fixes
+
+- **tabs:** narrow the tabs to share the bar, then scroll it, instead of pushing the sidebar off screen
+- **webview:** own one preview web view per window so replaced views can't keep web content processes alive
+- **make:** print make website-deploy's run without gh's pager
+
+### Internal improvements
+
+- **tabs:** check in a ui test that many tabs narrow, then scroll, and keep the sidebar in the window
+- the move's deploy and the old domain's redirect are done
+- **website:** load the page-view counter from stats.carlosroberto.dev
+- move the repo, the tap and the website to the maintainer's account and markraw.carlosroberto.dev
+- plan moving the repo, the tap and the website to the maintainer's account
+- **website:** plan the website in brazilian portuguese
+- **website:** turn the terms page into a license page, with the gpl's conditions stated accurately; /terms/ redirects to it
+- **website:** add privacy and terms pages, linked from the footer
+- plainer line pointing the readme to the website
+- **website:** say on the home page that markraw keeps itself up to date
+- **plans:** delete the auto-updates plan after the first update, 1.14.0 to 1.14.1; its test moves to agents.md
+
 ## [1.14.1] - 2026-11-29
 
 ### Features
